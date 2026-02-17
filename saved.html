@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>My Saved Recipes - RecipeAI</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#13ec5b",
+                        "background-light": "#f6f8f6",
+                        "background-dark": "#102216",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#1a2c20",
+                        "text-light-primary": "#111813",
+                        "text-dark-primary": "#f0f4f2",
+                        "text-light-secondary": "#61896f",
+                        "text-dark-secondary": "#a2bba9",
+                        "border-light": "#dbe6df",
+                        "border-dark": "#3a4c40",
+                    },
+                    fontFamily: {
+                        "display": ["Work Sans", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "0.75rem",
+                        "xl": "1rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-text-light-primary dark:text-text-dark-primary">
+    <div class="relative flex min-h-screen w-full flex-col group/design-root">
+        <header class="sticky top-0 z-10 w-full bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-sm border-b border-border-light dark:border-border-dark">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex items-center gap-4">
+                        <div class="size-6 text-primary">
+                            <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#clip0_6_319)"><path d="M8.57829 8.57829C5.52816 11.6284 3.451 15.5145 2.60947 19.7452C1.76794 23.9758 2.19984 28.361 3.85056 32.3462C5.50128 36.3314 8.29667 39.7376 11.8832 42.134C15.4698 44.5305 19.6865 45.8096 24 45.8096C28.3135 45.8096 32.5302 44.5305 36.1168 42.134C39.7033 39.7375 42.4987 36.3314 44.1494 32.3462C45.8002 28.361 46.2321 23.9758 45.3905 19.7452C44.549 15.5145 42.4718 11.6284 39.4217 8.57829L24 24L8.57829 8.57829Z" fill="currentColor"></path></g><defs><clipPath id="clip0_6_319"><rect fill="white" height="48" width="48"></rect></clipPath></defs></svg>
+                        </div>
+                        <h1 class="text-xl font-bold tracking-[-0.015em]">RecipeAI</h1>
+                    </div>
+                    <nav class="hidden md:flex items-center gap-8">
+                        <a class="text-sm font-medium hover:text-primary transition-colors" href="index.html">Home</a>
+                        <a class="text-sm font-medium text-primary" href="saved.html">My Saved Recipes</a>
+                    </nav>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-grow w-full">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                <div class="mb-8">
+                    <h1 class="text-4xl font-black leading-tight tracking-[-0.033em]">My Saved Recipes</h1>
+                    <p class="text-text-light-secondary dark:text-text-dark-secondary text-base font-normal leading-normal mt-2">Browse and manage your saved recipes</p>
+                </div>
+
+                <div id="loading" class="text-center py-12">
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+                    <p class="mt-4 text-text-light-secondary dark:text-text-dark-secondary">Loading recipes...</p>
+                </div>
+
+                <div id="recipes-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 hidden">
+                </div>
+
+                <div id="empty-state" class="text-center py-12 hidden">
+                    <span class="material-symbols-outlined !text-6xl text-primary/50">restaurant</span>
+                    <p class="text-xl text-text-light-secondary dark:text-text-dark-secondary mt-4">No saved recipes yet</p>
+                    <p class="mt-2 text-text-light-secondary dark:text-text-dark-secondary">Generate and save some recipes to see them here!</p>
+                    <a href="index.html" class="inline-block mt-6 px-6 py-3 bg-primary text-text-light-primary font-bold rounded-lg hover:opacity-90 transition-opacity">
+                        Generate Recipe
+                    </a>
+                </div>
+
+                <div id="error-message" class="hidden bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 text-red-600 dark:text-red-400">
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Recipe Detail Modal -->
+    <div id="recipe-modal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <div class="fixed inset-0 bg-black opacity-50" onclick="closeModal()"></div>
+            <div class="relative bg-surface-light dark:bg-surface-dark rounded-xl shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+                <div class="sticky top-0 bg-surface-light dark:bg-surface-dark border-b border-border-light dark:border-border-dark p-4 flex justify-between items-center">
+                    <h2 id="modal-title" class="text-2xl font-bold"></h2>
+                    <button onclick="closeModal()" class="text-text-light-secondary dark:text-text-dark-secondary hover:text-text-light-primary dark:hover:text-text-dark-primary">
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                </div>
+                <div id="modal-content" class="p-6">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5001/api';
+        let recipes = [];
+        let selectedRecipe = null;
+
+        // Fetch all saved recipes
+        async function loadRecipes() {
+            const loading = document.getElementById('loading');
+            const container = document.getElementById('recipes-container');
+            const emptyState = document.getElementById('empty-state');
+            const errorMessage = document.getElementById('error-message');
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/recipes`);
+                
+                if (!response.ok) {
+                    throw new Error('Failed to load recipes. Make sure the backend server is running.');
+                }
+
+                recipes = await response.json();
+                loading.classList.add('hidden');
+
+                if (recipes.length === 0) {
+                    emptyState.classList.remove('hidden');
+                } else {
+                    container.classList.remove('hidden');
+                    renderRecipes();
+                }
+            } catch (err) {
+                loading.classList.add('hidden');
+                errorMessage.textContent = `Error: ${err.message}`;
+                errorMessage.classList.remove('hidden');
+            }
+        }
+
+        function renderRecipes() {
+            const container = document.getElementById('recipes-container');
+            container.innerHTML = recipes.map((recipe, index) => {
+                const recipeData = recipe.recipeData || {};
+                const imageUrl = recipeData.image || './recipe-image.webp';
+                const savedDate = new Date(recipe.savedAt).toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'short', 
+                    day: 'numeric' 
+                });
+
+                return `
+                    <div class="bg-surface-light dark:bg-surface-dark rounded-xl border border-border-light dark:border-border-dark shadow-sm overflow-hidden hover:shadow-lg transition-shadow cursor-pointer" onclick="viewRecipe(${index})">
+                        <div class="aspect-video bg-cover bg-center" style="background-image: url('${imageUrl}')"></div>
+                        <div class="p-4">
+                            <h3 class="text-xl font-bold mb-2">${recipe.name}</h3>
+                            <p class="text-sm text-text-light-secondary dark:text-text-dark-secondary mb-3">
+                                Saved on ${savedDate}
+                            </p>
+                            <div class="flex flex-wrap gap-2 mb-3">
+                                ${recipe.ingredientsUsed ? recipe.ingredientsUsed.slice(0, 3).map(ing => 
+                                    `<span class="text-xs bg-primary/20 text-text-light-primary dark:text-text-dark-primary px-2 py-1 rounded-full">${ing}</span>`
+                                ).join('') : ''}
+                                ${recipe.ingredientsUsed && recipe.ingredientsUsed.length > 3 ? 
+                                    `<span class="text-xs bg-primary/20 text-text-light-primary dark:text-text-dark-primary px-2 py-1 rounded-full">+${recipe.ingredientsUsed.length - 3} more</span>` 
+                                : ''}
+                            </div>
+                            <button class="w-full py-2 px-4 bg-primary text-text-light-primary font-medium rounded-lg hover:opacity-90 transition-opacity">
+                                View Recipe
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function viewRecipe(index) {
+            selectedRecipe = recipes[index];
+            const modal = document.getElementById('recipe-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalContent = document.getElementById('modal-content');
+
+            modalTitle.textContent = selectedRecipe.name;
+            
+            const recipeData = selectedRecipe.recipeData || {};
+            const imageUrl = recipeData.image || './recipe-image.webp';
+
+            modalContent.innerHTML = `
+                <div class="space-y-6">
+                    <div class="aspect-video bg-cover bg-center rounded-lg" style="background-image: url('${imageUrl}')"></div>
+                    
+                    ${recipeData.preferences ? `
+                        <div>
+                            <p class="text-sm text-text-light-secondary dark:text-text-dark-secondary">
+                                <strong>Preferences:</strong> ${recipeData.preferences}
+                            </p>
+                        </div>
+                    ` : ''}
+
+                    <div>
+                        <h3 class="text-xl font-bold mb-3">Ingredients Used</h3>
+                        <div class="flex flex-wrap gap-2">
+                            ${selectedRecipe.ingredientsUsed ? selectedRecipe.ingredientsUsed.map(ing => 
+                                `<span class="bg-primary/20 text-text-light-primary dark:text-text-dark-primary px-3 py-1 rounded-full">${ing}</span>`
+                            ).join('') : '<p>No ingredients listed</p>'}
+                        </div>
+                    </div>
+
+                    ${recipeData.measurements ? `
+                        <div>
+                            <h3 class="text-xl font-bold mb-3">Measurements</h3>
+                            <ul class="space-y-2 list-disc list-inside text-text-light-primary dark:text-text-dark-primary">
+                                ${recipeData.measurements.map(item => `<li>${item}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+
+                    ${recipeData.instructions ? `
+                        <div>
+                            <h3 class="text-xl font-bold mb-3">Instructions</h3>
+                            <ol class="space-y-3 list-decimal list-inside">
+                                ${recipeData.instructions.map(step => 
+                                    `<li class="text-text-light-primary dark:text-text-dark-primary"><span class="ml-2">${step}</span></li>`
+                                ).join('')}
+                            </ol>
+                        </div>
+                    ` : ''}
+
+                    ${recipeData.missing_ingredients && recipeData.missing_ingredients.length > 0 ? `
+                        <div>
+                            <h3 class="text-xl font-bold mb-3">Missing Ingredients</h3>
+                            <ul class="space-y-2 list-disc list-inside text-red-500">
+                                ${recipeData.missing_ingredients.map(item => `<li>${item}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+
+                    <div class="text-sm text-text-light-secondary dark:text-text-dark-secondary pt-4 border-t border-border-light dark:border-border-dark">
+                        Saved on ${new Date(selectedRecipe.savedAt).toLocaleString('en-US', { 
+                            year: 'numeric', 
+                            month: 'long', 
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        })}
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('recipe-modal').classList.add('hidden');
+            selectedRecipe = null;
+        }
+
+        // Load recipes when page loads
+        document.addEventListener('DOMContentLoaded', loadRecipes);
+    </script>
+</body>
+</html>

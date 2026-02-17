@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>RecipeAI - AI Recipe Generator</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#13ec5b",
+                        "background-light": "#f6f8f6",
+                        "background-dark": "#102216",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#1a2c20",
+                        "text-light-primary": "#111813",
+                        "text-dark-primary": "#f0f4f2",
+                        "text-light-secondary": "#61896f",
+                        "text-dark-secondary": "#a2bba9",
+                        "border-light": "#dbe6df",
+                        "border-dark": "#3a4c40",
+                    },
+                    fontFamily: {
+                        "display": ["Work Sans", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "0.75rem",
+                        "xl": "1rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-text-light-primary dark:text-text-dark-primary">
+    <div class="relative flex min-h-screen w-full flex-col group/design-root">
+        <header class="sticky top-0 z-10 w-full bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-sm border-b border-border-light dark:border-border-dark">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex items-center gap-4">
+                        <div class="size-6 text-primary">
+                            <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#clip0_6_319)"><path d="M8.57829 8.57829C5.52816 11.6284 3.451 15.5145 2.60947 19.7452C1.76794 23.9758 2.19984 28.361 3.85056 32.3462C5.50128 36.3314 8.29667 39.7376 11.8832 42.134C15.4698 44.5305 19.6865 45.8096 24 45.8096C28.3135 45.8096 32.5302 44.5305 36.1168 42.134C39.7033 39.7375 42.4987 36.3314 44.1494 32.3462C45.8002 28.361 46.2321 23.9758 45.3905 19.7452C44.549 15.5145 42.4718 11.6284 39.4217 8.57829L24 24L8.57829 8.57829Z" fill="currentColor"></path></g><defs><clipPath id="clip0_6_319"><rect fill="white" height="48" width="48"></rect></clipPath></defs></svg>
+                        </div>
+                        <h1 class="text-xl font-bold tracking-[-0.015em]">RecipeAI</h1>
+                    </div>
+                    <nav class="hidden md:flex items-center gap-8">
+                        <a class="text-sm font-medium text-primary" href="index.html">Home</a>
+                        <a class="text-sm font-medium hover:text-primary transition-colors" href="saved.html">My Saved Recipes</a>
+    
+                    </nav>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-grow w-full">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+                    <div class="flex flex-col gap-8">
+                        <div>
+                            <p class="text-4xl font-black leading-tight tracking-[-0.033em]">What's in your pantry?</p>
+                            <p class="text-text-light-secondary dark:text-text-dark-secondary text-base font-normal leading-normal mt-2">Enter the ingredients you have to discover a new recipe.</p>
+                        </div>
+                        <div class="flex flex-col gap-6">
+                            <label class="flex flex-col w-full">
+                                <p class="text-base font-medium leading-normal pb-2">Ingredients</p>
+                                <div id="ingredients-container" class="relative w-full rounded-lg border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark focus-within:ring-2 focus-within:ring-primary focus-within:border-primary transition-all">
+                                    <div id="tags-display" class="flex flex-wrap gap-2 p-3">
+                                        </div>
+                                    <textarea id="ingredient-input" class="form-input flex w-full min-w-0 flex-1 resize-none bg-transparent focus:outline-none focus:ring-0 border-0 border-t border-border-light dark:border-border-dark rounded-b-lg min-h-24 placeholder:text-text-light-secondary placeholder:dark:text-text-dark-secondary p-4 text-base font-normal leading-normal" placeholder="Add more ingredients... (Press Enter to add)"></textarea>
+                                </div>
+                            </label>
+                            <div>
+                                <p class="text-base font-medium leading-normal pb-2">Cuisine Type</p>
+                                <div id="cuisine-container" class="flex gap-3 flex-wrap">
+                                    <button data-pref="Indian" class="preference-btn flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark px-4 hover:border-primary transition-colors">
+                                        <p class="text-sm font-medium leading-normal">Indian</p>
+                                    </button>
+                                    <button data-pref="Chinese" class="preference-btn flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark px-4 hover:border-primary transition-colors">
+                                        <p class="text-sm font-medium leading-normal">Chinese</p>
+                                    </button>
+                                    <button data-pref="Continental" class="preference-btn flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark px-4 hover:border-primary transition-colors">
+                                        <p class="text-sm font-medium leading-normal">Continental</p>
+                                    </button>
+                                    <button data-pref="Italian" class="preference-btn flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark px-4 hover:border-primary transition-colors">
+                                        <p class="text-sm font-medium leading-normal">Italian</p>
+                                    </button>
+                                    <button data-pref="Mexican" class="preference-btn flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark px-4 hover:border-primary transition-colors">
+                                        <p class="text-sm font-medium leading-normal">Mexican</p>
+                                    </button>
+                                    <button data-pref="Thai" class="preference-btn flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark px-4 hover:border-primary transition-colors">
+                                        <p class="text-sm font-medium leading-normal">Thai</p>
+                                    </button>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-base font-medium leading-normal pb-2">Meal Type</p>
+                                <div id="mealtype-container" class="flex gap-3 flex-wrap">
+                                    <button data-pref="Breakfast" class="preference-btn flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark px-4 hover:border-primary transition-colors">
+                                        <p class="text-sm font-medium leading-normal">Breakfast</p>
+                                    </button>
+                                    <button data-pref="Lunch" class="preference-btn flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark px-4 hover:border-primary transition-colors">
+                                        <p class="text-sm font-medium leading-normal">Lunch</p>
+                                    </button>
+                                    <button data-pref="Dinner" class="preference-btn flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark px-4 hover:border-primary transition-colors">
+                                        <p class="text-sm font-medium leading-normal">Dinner</p>
+                                    </button>
+                                    <button data-pref="Starter" class="preference-btn flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark px-4 hover:border-primary transition-colors">
+                                        <p class="text-sm font-medium leading-normal">Starter</p>
+                                    </button>
+                                    <button data-pref="Snack" class="preference-btn flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark px-4 hover:border-primary transition-colors">
+                                        <p class="text-sm font-medium leading-normal">Snack</p>
+                                    </button>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-base font-medium leading-normal pb-2">Dietary Preferences</p>
+                                <div id="dietary-container" class="flex gap-3 flex-wrap">
+                                    <button data-pref="Vegan" class="preference-btn flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark px-4 hover:border-primary transition-colors">
+                                        <p class="text-sm font-medium leading-normal">Vegan</p>
+                                    </button>
+                                    <button data-pref="Vegetarian" class="preference-btn flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark px-4 hover:border-primary transition-colors">
+                                        <p class="text-sm font-medium leading-normal">Vegetarian</p>
+                                    </button>
+                                    <button data-pref="Gluten-Free" class="preference-btn flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark px-4 hover:border-primary transition-colors">
+                                        <p class="text-sm font-medium leading-normal">Gluten-Free</p>
+                                    </button>
+                                    <button data-pref="Keto" class="preference-btn flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark px-4 hover:border-primary transition-colors">
+                                        <p class="text-sm font-medium leading-normal">Keto</p>
+                                    </button>
+                                    <button data-pref="Low-Carb" class="preference-btn flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark px-4 hover:border-primary transition-colors">
+                                        <p class="text-sm font-medium leading-normal">Low-Carb</p>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <button id="generate-btn" class="flex w-full min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-14 px-5 bg-primary text-text-light-primary text-lg font-bold leading-normal tracking-[0.015em] hover:opacity-90 transition-opacity">
+                                <span id="generate-text" class="truncate">Generate Recipe</span>
+                            </button>
+                            <p id="error-message" class="text-red-500 mt-2 hidden"></p>
+                        </div>
+                    </div>
+
+                    <div id="recipe-output" class="w-full bg-surface-light dark:bg-surface-dark rounded-xl border border-border-light dark:border-border-dark shadow-sm overflow-hidden">
+                        <div id="initial-placeholder" class="p-8 text-center text-text-light-secondary dark:text-text-dark-secondary">
+                            <p class="text-xl">Recipe will appear here after generation.</p>
+                            <p class="mt-2">Enter your ingredients and click 'Generate Recipe'!</p>
+                            <div class="mt-8">
+                                <span class="material-symbols-outlined !text-6xl text-primary/50">restaurant</span>
+                            </div>
+                        </div>
+                        
+                        </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5001/api';
+        
+        // Initial state
+        let ingredients = [];
+        let preferences = [];
+        let currentRecipe = null;
+        let activeTab = 'instructions';
+
+        // --- DOM Elements (will be initialized after page loads) ---
+        let tagsDisplay;
+        let ingredientInput;
+        let preferenceBtns;
+        let generateBtn;
+        let generateText;
+        let errorMessage;
+        let recipeOutput;
+
+        // --- State Management and Rendering ---
+
+        function renderTags() {
+            tagsDisplay.innerHTML = ingredients.map((ing, index) => `
+                <span class="flex items-center gap-1.5 bg-primary/20 text-text-light-primary dark:text-text-dark-primary text-sm font-medium px-3 py-1 rounded-full">
+                    ${ing}
+                    <button onclick="removeIngredient(${index})" class="remove-tag text-text-light-secondary dark:text-text-dark-secondary hover:text-text-light-primary dark:hover:text-text-dark-primary">
+                        <span class="material-symbols-outlined !text-base">close</span>
+                    </button>
+                </span>
+            `).join('');
+        }
+        
+        function removeIngredient(index) {
+            ingredients.splice(index, 1);
+            renderTags();
+        }
+
+        function renderRecipeContent() {
+            if (!currentRecipe) {
+                recipeOutput.innerHTML = `<div id="initial-placeholder" class="p-8 text-center text-text-light-secondary dark:text-text-dark-secondary">
+                            <p class="text-xl">Recipe will appear here after generation.</p>
+                            <p class="mt-2">Enter your ingredients and click 'Generate Recipe'!</p>
+                            <div class="mt-8">
+                                <span class="material-symbols-outlined !text-6xl text-primary/50">restaurant</span>
+                            </div>
+                        </div>`;
+                return;
+            }
+
+            const tabContent = renderTabContent();
+            
+            recipeOutput.innerHTML = `
+                <div class="flex flex-col h-full">
+                    <div class="p-6 md:p-8 flex-grow flex flex-col">
+                        <h2 class="text-3xl font-bold tracking-tight text-primary mb-2">${currentRecipe.name}</h2>
+                        <div class="mt-6 border-b border-border-light dark:border-border-dark">
+                            <div class="flex space-x-6">
+                                <button data-tab="instructions" class="tab-btn py-2.5 px-1 border-b-2 ${activeTab === 'instructions' ? 'border-primary text-primary' : 'border-transparent text-text-light-secondary dark:text-text-dark-secondary hover:border-gray-300 dark:hover:border-gray-600 hover:text-text-light-primary dark:hover:text-text-dark-primary'} font-semibold text-sm transition-colors">Instructions</button>
+                                <button data-tab="ingredients" class="tab-btn py-2.5 px-1 border-b-2 ${activeTab === 'ingredients' ? 'border-primary text-primary' : 'border-transparent text-text-light-secondary dark:text-text-dark-secondary hover:border-gray-300 dark:hover:border-gray-600 hover:text-text-light-primary dark:hover:text-text-dark-primary'} font-semibold text-sm transition-colors">Measurements</button>
+                                <button data-tab="missing" class="tab-btn py-2.5 px-1 border-b-2 ${activeTab === 'missing' ? 'border-primary text-primary' : 'border-transparent text-text-light-secondary dark:text-text-dark-secondary hover:border-gray-300 dark:hover:border-gray-600 hover:text-text-light-primary dark:hover:text-text-dark-primary'} font-semibold text-sm transition-colors">Missing Items</button>
+                            </div>
+                        </div>
+                        <div class="mt-6 flex-grow">
+                            ${tabContent}
+                        </div>
+                        <div class="mt-8 pt-6 border-t border-border-light dark:border-border-dark flex items-center gap-4">
+                            <button id="save-btn" class="flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-primary/20 text-text-light-primary dark:text-text-dark-primary hover:bg-primary/30 transition-colors text-sm font-semibold">
+                                <span class="material-symbols-outlined">bookmark_border</span>
+                                Save Recipe
+                            </button>
+                            <button onclick="window.print()" class="flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark hover:border-primary transition-colors text-sm font-semibold">
+                                <span class="material-symbols-outlined">print</span>
+                                Print
+                            </button>
+                            <button class="flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark hover:border-primary transition-colors text-sm font-semibold">
+                                <span class="material-symbols-outlined">share</span>
+                                Share
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Re-attach event listeners after DOM update
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    activeTab = e.currentTarget.getAttribute('data-tab');
+                    renderRecipeContent();
+                });
+            });
+
+            document.getElementById('save-btn').addEventListener('click', saveRecipe);
+        }
+
+        function renderTabContent() {
+            if (!currentRecipe) return '';
+
+            if (activeTab === 'instructions') {
+                return `
+                    <ol class="space-y-4 list-decimal list-inside text-text-light-secondary dark:text-text-dark-secondary">
+                        ${currentRecipe.instructions.map(step => 
+                            `<li class="text-text-light-primary dark:text-text-dark-primary"><span class="ml-2">${step}</span></li>`
+                        ).join('')}
+                    </ol>
+                `;
+            } else if (activeTab === 'ingredients') {
+                return `
+                    <ul class="space-y-4 list-disc list-inside text-text-light-primary dark:text-text-dark-primary">
+                        ${currentRecipe.measurements.map(item => 
+                            `<li>${item}</li>`
+                        ).join('')}
+                    </ul>
+                `;
+            } else if (activeTab === 'missing') {
+                return `
+                    <ul class="space-y-4 list-disc list-inside text-red-500">
+                        ${currentRecipe.missing_ingredients.map(item => 
+                            `<li>${item}</li>`
+                        ).join('')}
+                    </ul>
+                `;
+            }
+            return '';
+        }
+
+        // --- API Calls ---
+
+        async function generateRecipe() {
+            if (ingredients.length === 0) {
+                errorMessage.textContent = "Please add at least one ingredient.";
+                errorMessage.classList.remove('hidden');
+                return;
+            }
+
+            // Set loading state
+            generateBtn.disabled = true;
+            generateText.textContent = "Generating...";
+            errorMessage.classList.add('hidden');
+            currentRecipe = null;
+            renderRecipeContent(); // Clear previous recipe
+
+            const selectedPreferences = Array.from(preferenceBtns)
+                .filter(btn => btn.classList.contains('bg-primary/20'))
+                .map(btn => btn.getAttribute('data-pref'));
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        ingredients: ingredients,
+                        preferences: selectedPreferences
+                    }),
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to connect to the AI service.');
+                }
+
+                currentRecipe = data;
+                activeTab = 'instructions';
+                renderRecipeContent();
+
+            } catch (err) {
+                errorMessage.textContent = `Error: ${err.message}. Check your backend server and Gemini API key.`;
+                errorMessage.classList.remove('hidden');
+            } finally {
+                generateBtn.disabled = false;
+                generateText.textContent = "Generate Recipe";
+            }
+        }
+
+        async function saveRecipe() {
+            if (!currentRecipe) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/save`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: currentRecipe.name,
+                        ingredientsUsed: ingredients,
+                        recipeData: currentRecipe,
+                    }),
+                });
+
+                if (response.ok) {
+                    alert('Recipe saved successfully!');
+                } else {
+                    alert('Failed to save recipe.');
+                }
+            } catch (err) {
+                alert('A network error occurred while saving.');
+            }
+        }
+
+        // --- Initial Load ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize DOM elements
+            tagsDisplay = document.getElementById('tags-display');
+            ingredientInput = document.getElementById('ingredient-input');
+            preferenceBtns = document.querySelectorAll('.preference-btn');
+            generateBtn = document.getElementById('generate-btn');
+            generateText = document.getElementById('generate-text');
+            errorMessage = document.getElementById('error-message');
+            recipeOutput = document.getElementById('recipe-output');
+            
+            // Render initial state
+            renderTags();
+            
+            // 1. Ingredient Input (Enter Key)
+            ingredientInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && ingredientInput.value.trim()) {
+                    e.preventDefault(); 
+                    ingredients.push(ingredientInput.value.trim());
+                    ingredientInput.value = '';
+                    renderTags();
+                }
+            });
+
+            // 2. Preference Buttons Toggle
+            preferenceBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const isActive = btn.classList.contains('bg-primary/20');
+                    
+                    // Toggle classes for visual feedback
+                    btn.classList.toggle('bg-primary/20', !isActive);
+                    btn.classList.toggle('text-text-light-primary', !isActive);
+                    btn.classList.toggle('dark:text-text-dark-primary', !isActive);
+                    btn.classList.toggle('border', isActive);
+                    btn.classList.toggle('border-border-light', isActive);
+                    btn.classList.toggle('dark:border-border-dark', isActive);
+                    btn.classList.toggle('hover:border-primary', isActive);
+                });
+            });
+
+            // 3. Generate Button
+            generateBtn.addEventListener('click', generateRecipe);
+        });
+
+    </script>
+</body>
+</html>
